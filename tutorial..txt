@@ -1,0 +1,9 @@
+
+-chọn cuộn / nhập
+-copy hết các câu tự luận cho AI ( cái này k bị check), ấn copy prompt và dám kèm vào
+-copy kết quả của AI dán vào text box trong tool
+-ấn vào text box đầu tiên của trang web h vì kích thước rồi bấm esc để chạy/ dừng
+-tính năng cuộn cũng bấm esc để chạy/ dừng
+-Tool ở level hệ điều hành nên sẽ xung đột việc sử dụng phím chuột với người dùng, trong lúc chạy thì hãy lướt điện thoại.
+-chuyển các bộ gõ tiếng Việt sang tiếng anh để không lỗi chữ
+-gõ xong sẽ có thông báo, nếu vô tình chuyển tab hoặc làm lỗi, hãy paste, gõ lại từ đầu (sẽ fix sau) 
