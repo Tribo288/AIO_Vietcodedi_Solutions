@@ -117,6 +117,7 @@ TEMPO_LABELS = {
 }
 
 TAB_TOKEN = "<TAB>"
+ENTER_TOKEN = "<ENTER>"
 
 
 class HumanTypingModel:
@@ -163,7 +164,7 @@ class HumanTypingModel:
         median = p.hold_median
         if token == " ":
             median *= 0.88
-        elif token in ("\n", "\r", TAB_TOKEN):
+        elif token in ("\n", "\r", TAB_TOKEN, ENTER_TOKEN):
             median *= 1.15
         tempo_mod = (
             0.88
@@ -175,7 +176,7 @@ class HumanTypingModel:
         return self._lognormal(median * tempo_mod, p.hold_sigma, 0.030, 0.165)
 
     def maybe_typo_char(self, token):
-        if token == TAB_TOKEN or len(token) != 1:
+        if token in (TAB_TOKEN, ENTER_TOKEN) or len(token) != 1:
             return None
         lower = token.lower()
         if lower not in QWERTY_NEIGHBORS:
@@ -208,7 +209,7 @@ class HumanTypingModel:
             elif roll < 0.16 * tp:
                 delay += self.rng.uniform(0.8, 3.0) * ps
                 event = "think_short"
-        elif token in ("\n", "\r"):
+        elif token in ("\n", "\r", ENTER_TOKEN):
             self._update_tempo(force=True)
             delay = self._lognormal(1.10 * ps, 0.50, 0.40, 4.5)
             roll = self.rng.random()
@@ -737,8 +738,11 @@ class CombinedTool(tk.Tk):
         last_status = None
 
         if index > 0:
-            if index >= 3 and content[index - 3 : index] == "+++":
+            preceding_content = content[:index]
+            if preceding_content.endswith(("[tab]", "+++")):
                 prev_token = TAB_TOKEN
+            elif preceding_content.endswith(("[enter]", "\n", "\r", "\r\n")):
+                prev_token = ENTER_TOKEN
             else:
                 prev_token = content[index - 1]
         else:
@@ -750,7 +754,13 @@ class CombinedTool(tk.Tk):
 
             while index < len(content) and not self.typing_stop_event.is_set():
                 key, consumed = self._next_input(content, index)
-                token = TAB_TOKEN if key == Key.tab else key
+                token = (
+                    TAB_TOKEN
+                    if key == Key.tab
+                    else ENTER_TOKEN
+                    if key == Key.enter
+                    else key
+                )
 
                 # Mô phỏng gõ nhầm và sửa bằng Backspace (nếu bật)
                 if simulate_typos:
@@ -808,8 +818,16 @@ class CombinedTool(tk.Tk):
 
     @staticmethod
     def _next_input(content, index):
+        if content[index : index + 7].lower() == "[enter]":
+            return Key.enter, 7
+        if content[index : index + 5].lower() == "[tab]":
+            return Key.tab, 5
         if content.startswith("+++", index):
             return Key.tab, 3
+        if content.startswith("\r\n", index):
+            return Key.enter, 2
+        if content[index] in ("\n", "\r"):
+            return Key.enter, 1
         return content[index], 1
 
     def _worker_finished(self, worker_type, typing_index=None):
