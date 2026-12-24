@@ -1,1 +1,1 @@
-viết các câu trả lời liền vào 1 file text, giữa các câu chỉ cần ngăn cách bằng kí tự +++ và xuống dòng, k cần ghi tên câu
+viết các câu trả lời liền vào 1 file text để có thể ấn copy nhanh, khi cần xuống dòng thì thêm kí hiệu [enter], khi hết 1 câu hỏi, chuyển sang câu mới thì thêm kí hiệu [tab], không cần ghi lại số câu và câu hỏi 
