@@ -470,7 +470,7 @@ class CombinedTool(tk.Tk):
         )
         self.copy_prompt_button = ttk.Button(
             button_row,
-            text="Copy prompt từ prompt.txt",
+            text="Copy prompt",
             command=self._copy_prompt,
             width=24,
         )
